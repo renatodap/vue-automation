@@ -476,6 +476,7 @@ export const SPLIT_BRIGHTNESS = new Set([
   "light.0xa4c13898403028f1", // bedroom tv strip
   "light.0xa4c138f7081797c5", // tv console strip
   "light.0xa4c1381575d783a5", // counter strip — under the living-room counter
+  "light.0xa4c13804ed12c941", // TV LED — same Tuya hardware; the remote already split it
 ]);
 
 function needsSplitBrightness(patch: LightPatch): boolean {

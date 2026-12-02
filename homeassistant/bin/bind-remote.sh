@@ -24,9 +24,11 @@
 #   * A new bulb is NOT picked up automatically. It has to be added here as
 #     well as to rooms.ts, exactly like it has to be added to a scene.
 #
-# WHY NOT THE APP: /api/automations deliberately speaks clock times and sun
-# offsets only. Widening it to accept arbitrary triggers would make it a general
-# automation writer, which is exactly what invariant 8 says nothing gets.
+# SUPERSEDED FOR DAY-TO-DAY CHANGES (2026-12-01): the connector's
+# `set_remote_button` writes the same ids in the same shape, taking lamp lists
+# from the room assignment at write time (web/src/lib/remotes.ts — the narrow
+# exception to invariant 8, see docs/DECISIONS.md). Re-running this script
+# resets every button to the layout below.
 
 set -euo pipefail
 

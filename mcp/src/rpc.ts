@@ -83,6 +83,8 @@ const INSTRUCTIONS =
   "and people usually mean pause.\n" +
   "  • 'which scenes do I actually use' → get_history. query_sql only for a genuinely novel question " +
   "about that tap history that no named tool answers.\n" +
+  "  • 'what does the remote do', 'make button 2 do X' → get_remotes, then set_remote_button. Clearing a " +
+  "button (action none) goes through the same diff-and-token flow as a delete.\n" +
   "  • 'when did this lamp change', including remotes and automations → get_lamp_history.\n" +
   "  • past room temperature or humidity → get_climate_history.\n" +
   "  • lighting patterns, climate summaries or unusual observations → get_room_insights. Historical " +

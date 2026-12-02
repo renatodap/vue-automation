@@ -163,6 +163,53 @@ export type ApplyResponse = {
   lamps: Lamp[];
 };
 
+export type RemoteSlot = {
+  button: number;
+  press: "single" | "double" | "hold";
+  automation_id: string;
+  bound: boolean;
+  entity_id: string | null;
+  enabled: boolean | null;
+  last_triggered: string | null;
+  alias: string | null;
+  summary: string;
+  action: Record<string, unknown> | null;
+  lamps?: string[];
+  strips?: string[];
+  lamps_match_room?: boolean;
+  missing_from_binding?: string[];
+  not_in_room?: string[];
+  trigger_ok?: boolean;
+  unrecognised?: unknown;
+};
+
+export type RemoteView = {
+  id: string;
+  name: string;
+  room: string;
+  topic: string;
+  battery_pct: number | null;
+  battery_reported_at: string | null;
+  last_press: { at: string; button: number; press: string; did: string } | null;
+  room_lamps: string[];
+  room_strips: string[];
+  bound: RemoteSlot[];
+  unbound: Array<{ button: number; press: string }>;
+};
+
+export type RemotesResponse = { ok: true; read_at: string; remotes: RemoteView[] };
+
+export type SetRemoteResponse = {
+  ok: true;
+  remote: string;
+  button: number;
+  press: string;
+  automation_id: string;
+  unchanged: boolean;
+  before: RemoteSlot;
+  after: RemoteSlot;
+};
+
 function historyQuery(options: HistoryOptions): string {
   const query = new URLSearchParams({ start: options.start, end: options.end, limit: String(options.limit) });
   if (options.entity_id !== undefined) query.set("entity_id", options.entity_id);
@@ -231,6 +278,18 @@ export const api = {
 
   deleteSchedule: (id: string) =>
     request<{ ok: true; deleted: string; was: unknown }>("POST", "/schedule", { action: "delete", id }),
+
+  remotes: () => request<RemotesResponse>("GET", "/remote"),
+
+  setRemoteButton: (body: { remote: string; button: number; press: string; binding: Record<string, unknown> }) =>
+    request<SetRemoteResponse>("POST", "/remote", { action: "set", ...body }),
+
+  deleteRemoteButton: (body: { remote: string; button: number; press: string }) =>
+    request<{ ok: true; deleted: string; remote: string; button: number; press: string; was: unknown }>(
+      "POST",
+      "/remote",
+      { action: "delete", ...body },
+    ),
 
   history: (days: number) =>
     request<Record<string, unknown>>("GET", `/history?days=${encodeURIComponent(String(days))}`),

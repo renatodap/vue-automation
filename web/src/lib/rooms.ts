@@ -108,7 +108,37 @@ const STRIPS = new Set([
   "light.0xa4c13898403028f1", // bedroom tv strip
   "light.0xa4c138f7081797c5", // tv console strip
   "light.0xa4c1381575d783a5", // counter strip — under the counter
+  "light.0xa4c13804ed12c941", // TV LED — behind the television (the remote already treated it as one)
 ]);
+
+/** True for a lamp that runs at strip levels in the dim looks. */
+export function isStrip(entityId: string): boolean {
+  return STRIPS.has(entityId);
+}
+
+/**
+ * Every lamp in a room, in a stable order: the compiled-in map's order first
+ * (so a binding written today reads back identically tomorrow), then anything
+ * only an override put there, alphabetically. `lightIds` is what Home Assistant
+ * reports right now, so a bulb paired since the last deploy and moved here with
+ * `set_lamp_room` is included without one.
+ */
+export function lampsInRoom(
+  room: RoomId,
+  lightIds: string[],
+  overrides?: Record<string, string>,
+): string[] {
+  // Only lamps the compiled-in map puts in THIS room keep their place; one an
+  // override moved here sorts with the override-only ones.
+  const order = Object.keys(ASSIGNMENTS).filter((id) => ASSIGNMENTS[id] === room);
+  const rank = (id: string) => {
+    const i = order.indexOf(id);
+    return i === -1 ? order.length : i;
+  };
+  return lightIds
+    .filter((id) => id.startsWith("light.") && roomOf(id, overrides) === room)
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
 
 export type LookId = "orange" | "white" | "warm";
 

@@ -126,6 +126,7 @@ Reads (all `readOnlyHint: true`, so a client can auto-approve them):
 | `get_lamp_history(entity_id?, room?, start?, end?, limit?, cursor?)` | recorded lamp changes, including remotes and automations; bounded pages with coverage |
 | `get_climate_history(entity_id?, room?, start?, end?, limit?, cursor?)` | recorded temperature and humidity observations, units and coverage |
 | `get_room_insights(room?, days?)` | lighting and climate summaries with uncertainty, collection gaps and explained anomalies |
+| `get_remotes` | both wall remotes: battery, last press, every button × press read back from its automation, unbound slots |
 | `list_zigbee_devices` | the mesh itself, from HA's device registry |
 | `poll_pairing(since?)` | devices that appeared since `start_pairing` snapshotted the registry |
 | `list_pending_changes` | proposals awaiting approval — diffs, never tokens |
@@ -160,6 +161,7 @@ Writes — named mutations with typed arguments, no generic writer:
 | `set_scene_aliases(entity_id, aliases[])` | replaces the set |
 | `set_schedule(name, when, …)` | time or sunrise/sunset offset; pass `id` to edit in place |
 | `set_schedule_enabled(entity_id, enabled)` | pause without deleting |
+| `set_remote_button(remote, button, press, action)` | scene / room look / room_off / house_off into the slot's fixed-id automation; `none` proposes a clear (commit_change) |
 | `start_pairing(seconds)` | `permit_join` via `mqtt.publish`; snapshots the registry; returns before anything has joined |
 | `name_device(ieee_address, friendly_name, entity_id?)` | renames in **both** systems |
 

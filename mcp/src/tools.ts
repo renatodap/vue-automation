@@ -1003,6 +1003,157 @@ export const TOOLS: ToolDef[] = [
     },
   },
 
+  // ------------------------------------------------------------ wall remotes
+  {
+    name: "get_remotes",
+    title: "The wall remotes and what every button does",
+    description:
+      "The two Zigbee 4-button wall remotes (living, bedroom): battery %, the last press that fired " +
+      "something, and every button × press (single / double / hold) with the action Home Assistant has " +
+      "stored for it RIGHT NOW, read back from the automation itself — plus the slots that are unbound.\n\n" +
+      "Actions come back as one of: a scene; a room look (warm20, orange70, bright, or custom with " +
+      "brightness_pct + kelvin or hs); room_off; house_off. A room-scoped binding also carries the lamps it " +
+      "drives and `lamps_match_room` — false means a bulb was added to or moved out of the room since that " +
+      "button was set; re-set the button (set_remote_button with the same action) to pick it up.\n\n" +
+      "`last_press` only sees presses that fired a bound automation; an unbound press leaves no trace. " +
+      "Battery-powered remotes swallow the first press after a long idle, so 'it did nothing once' is not " +
+      "a fault.",
+    annotations: { readOnlyHint: true },
+    inputSchema: { type: "object", properties: {} },
+    handler: async () => {
+      try {
+        const out = await api.remotes();
+        return { data: { ...out, note: freshness(out.read_at) } };
+      } catch (e) {
+        rethrow(e);
+      }
+    },
+  },
+  {
+    name: "set_remote_button",
+    title: "Bind a wall-remote button",
+    description:
+      "Set what one button × press on a wall remote does. Writes that slot's own fixed-id automation, so " +
+      "it REPLACES whatever the slot did — it never adds a second automation on the same press.\n\n" +
+      "Actions (closed set — nothing else can be bound):\n" +
+      "  • {type: \"scene\", scene} — any scene; pass the label, alias or entity id. Scenes are whole-house.\n" +
+      "  • {type: \"look\", look: \"warm20\" | \"orange70\" | \"bright\"} — the app's room looks, on the " +
+      "remote's own room only.\n" +
+      "  • {type: \"look\", look: {brightness_pct, kelvin | hs, strip_brightness_pct?}} — a custom room look. " +
+      "kelvin 2000–6500 OR hs [hue, sat], never both.\n" +
+      "  • {type: \"room_off\"} — the remote's room off. {type: \"house_off\"} — every light off.\n" +
+      "  • {type: \"none\"} — clear the slot. This does NOT clear it: it returns a diff and a change_token; " +
+      "show the diff, get a yes, then commit_change.\n\n" +
+      "Room looks and room_off use the room's lamps AS ASSIGNED NOW (app rooms + set_lamp_room), and the " +
+      "strips get the brightness-only follow-up command they need. Returns the slot before and after; " +
+      "`unchanged: true` means the same action and lamps were already bound. Setting is reversible — the " +
+      "`before` is what to set back.",
+    annotations: { readOnlyHint: false, idempotentHint: true },
+    inputSchema: {
+      type: "object",
+      properties: {
+        remote: { type: "string", description: "\"living\" or \"bedroom\" (or the remote's name)" },
+        button: { type: "integer", minimum: 1, maximum: 4 },
+        press: { type: "string", enum: ["single", "double", "hold"], description: "default single" },
+        action: {
+          type: "object",
+          properties: {
+            type: { type: "string", enum: ["scene", "look", "room_off", "house_off", "none"] },
+            scene: { type: "string", description: "type=scene: label, alias or scene.* entity id" },
+            look: {
+              description: "type=look: a preset name, or a custom look object",
+              oneOf: [
+                { type: "string", enum: ["warm20", "orange70", "bright"] },
+                {
+                  type: "object",
+                  properties: {
+                    brightness_pct: { type: "number", minimum: 1, maximum: 100 },
+                    kelvin: { type: "number", minimum: 2000, maximum: 6500 },
+                    hs: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 },
+                    strip_brightness_pct: {
+                      type: "number", minimum: 1, maximum: 100,
+                      description: "LED strips' level; defaults to brightness_pct",
+                    },
+                  },
+                  required: ["brightness_pct"],
+                },
+              ],
+            },
+          },
+          required: ["type"],
+        },
+      },
+      required: ["remote", "button", "action"],
+    },
+    handler: async (a) => {
+      const remote = requiredStr(a, "remote");
+      const button = num(a, "button");
+      if (button === undefined || ![1, 2, 3, 4].includes(button)) {
+        throw new ToolError("button must be 1, 2, 3 or 4.");
+      }
+      const press = str(a, "press") ?? "single";
+      if (!["single", "double", "hold"].includes(press)) {
+        throw new ToolError(`press must be "single", "double" or "hold" — got "${press}".`);
+      }
+      const raw = a.action;
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        throw new ToolError("action must be an object, e.g. {type: \"look\", look: \"warm20\"}.");
+      }
+      const action = { ...(raw as Record<string, unknown>) };
+      const type = str(action, "type");
+      try {
+        if (type === "none") {
+          const state = await api.remotes();
+          const r = state.remotes.find((x) => x.id === remote.toLowerCase() || x.name.toLowerCase() === remote.toLowerCase())
+            ?? state.remotes.find((x) => remote.toLowerCase().startsWith(x.id));
+          if (!r) throw new ToolError(`remote must be one of ${state.remotes.map((x) => `"${x.id}"`).join(", ")}.`);
+          const slot = r.bound.find((s) => s.button === button && s.press === press);
+          if (!slot) {
+            return { data: { unchanged: true, note: `${r.name} ${button} ${press} is already unbound. Nothing to clear.` } };
+          }
+          const diff =
+            `CLEAR ${r.name} button ${button} ${press} (automation ${slot.automation_id}).\n` +
+            `  Currently: ${slot.summary}${slot.last_triggered ? `, last pressed ${slot.last_triggered}` : ", never pressed"}.\n` +
+            `  After: the press does nothing.\n` +
+            `  Reversible only by setting it again — set_remote_button with action ${JSON.stringify(slot.action)}.`;
+          const { token, expiresAt } = await createProposal(
+            "delete_remote_button",
+            { remote: r.id, button, press, automation_id: slot.automation_id, summary: slot.summary },
+            diff,
+          );
+          return {
+            data: {
+              change_token: token,
+              expires_at: new Date(expiresAt).toISOString(),
+              diff,
+              note: "Nothing has been cleared. Show the diff, get a yes, then commit_change with this token.",
+            },
+          };
+        }
+        if (type === "scene") {
+          const needle = str(action, "scene");
+          if (!needle) throw new ToolError('type "scene" needs scene.');
+          const state = await api.state();
+          const scene = findScene(state.scenes, needle);
+          if (!scene) throw sceneNotFound(state.scenes, needle);
+          action.scene = scene.entityId;
+        }
+        const out = await api.setRemoteButton({ remote, button, press, binding: action });
+        return {
+          data: {
+            ...out,
+            note: out.unchanged
+              ? "Already bound to exactly this — rewritten in place, nothing that fires changed."
+              : `Was: ${out.before.summary}. Now: ${out.after.summary}.`,
+          },
+          audit: { before: out.before, after: out.after },
+        };
+      } catch (e) {
+        rethrow(e);
+      }
+    },
+  },
+
   // ------------------------------------------------------- device discovery
   {
     name: "list_zigbee_devices",
@@ -1550,6 +1701,17 @@ export const TOOLS: ToolDef[] = [
             const out = await api.deleteSchedule(args.automation_config_id);
             return {
               data: { ...out, change: "delete_schedule", deleted_name: args.name },
+              audit: { before: proposal.diff, after: out },
+            };
+          }
+          case "delete_remote_button": {
+            const out = await api.deleteRemoteButton({
+              remote: args.remote,
+              button: Number(args.button),
+              press: args.press,
+            });
+            return {
+              data: { ...out, change: "delete_remote_button", was_summary: args.summary },
               audit: { before: proposal.diff, after: out },
             };
           }

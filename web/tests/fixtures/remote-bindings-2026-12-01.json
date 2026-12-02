@@ -1,0 +1,580 @@
+{
+  "vue_remote_1": {
+    "id": "vue_remote_1",
+    "alias": "Living remote 1 — Warm 20%",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 1_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "1_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.abajour",
+            "light.floor_lamp",
+            "light.shelf_lamp",
+            "light.tv_lamp",
+            "light.0xb4e8428fd6070000",
+            "light.0xb4e8428ffab10000",
+            "light.0xb4e84290c5df0000",
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        },
+        "data": {
+          "brightness_pct": 20,
+          "color_temp_kelvin": 2000
+        }
+      },
+      {
+        "delay": {
+          "milliseconds": 600
+        }
+      },
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        },
+        "data": {
+          "brightness_pct": 100
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_2": {
+    "id": "vue_remote_2",
+    "alias": "Living remote 2 — Orange 70%",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 2_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "2_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.abajour",
+            "light.floor_lamp",
+            "light.shelf_lamp",
+            "light.tv_lamp",
+            "light.0xb4e8428fd6070000",
+            "light.0xb4e8428ffab10000",
+            "light.0xb4e84290c5df0000",
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        },
+        "data": {
+          "brightness_pct": 70,
+          "hs_color": [
+            29,
+            100
+          ]
+        }
+      },
+      {
+        "delay": {
+          "milliseconds": 600
+        }
+      },
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        },
+        "data": {
+          "brightness_pct": 100
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_3": {
+    "id": "vue_remote_3",
+    "alias": "Living remote 3 — Purple/orange",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 3_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "3_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "scene.turn_on",
+        "target": {
+          "entity_id": "scene.purple_orange"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_4": {
+    "id": "vue_remote_4",
+    "alias": "Living remote 4 — All off",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 4_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "4_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_off",
+        "target": {
+          "entity_id": [
+            "light.abajour",
+            "light.floor_lamp",
+            "light.shelf_lamp",
+            "light.tv_lamp",
+            "light.0xb4e8428fd6070000",
+            "light.0xb4e8428ffab10000",
+            "light.0xb4e84290c5df0000",
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_1": {
+    "id": "vue_remote_bed_1",
+    "alias": "Bedroom remote 1 — Warm 20%",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 1_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "1_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xb4e84290af510000",
+            "light.0xb4e8428f428b0000",
+            "light.0xb4e842918a2f0000",
+            "light.0xa4c13898403028f1"
+          ]
+        },
+        "data": {
+          "brightness_pct": 20,
+          "color_temp_kelvin": 2000
+        }
+      },
+      {
+        "delay": {
+          "milliseconds": 600
+        }
+      },
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xa4c13898403028f1"
+          ]
+        },
+        "data": {
+          "brightness_pct": 100
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_2": {
+    "id": "vue_remote_bed_2",
+    "alias": "Bedroom remote 2 — Orange 70%",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 2_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "2_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xb4e84290af510000",
+            "light.0xb4e8428f428b0000",
+            "light.0xb4e842918a2f0000",
+            "light.0xa4c13898403028f1"
+          ]
+        },
+        "data": {
+          "brightness_pct": 70,
+          "hs_color": [
+            29,
+            100
+          ]
+        }
+      },
+      {
+        "delay": {
+          "milliseconds": 600
+        }
+      },
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xa4c13898403028f1"
+          ]
+        },
+        "data": {
+          "brightness_pct": 100
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_3": {
+    "id": "vue_remote_bed_3",
+    "alias": "Bedroom remote 3 — Bright",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 3_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "3_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xb4e84290af510000",
+            "light.0xb4e8428f428b0000",
+            "light.0xb4e842918a2f0000",
+            "light.0xa4c13898403028f1"
+          ]
+        },
+        "data": {
+          "brightness_pct": 60,
+          "color_temp_kelvin": 4000
+        }
+      },
+      {
+        "delay": {
+          "milliseconds": 600
+        }
+      },
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xa4c13898403028f1"
+          ]
+        },
+        "data": {
+          "brightness_pct": 60
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_4": {
+    "id": "vue_remote_bed_4",
+    "alias": "Bedroom remote 4 — All off",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 4_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "4_single"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_off",
+        "target": {
+          "entity_id": [
+            "light.0xb4e84290af510000",
+            "light.0xb4e8428f428b0000",
+            "light.0xb4e842918a2f0000",
+            "light.0xa4c13898403028f1"
+          ]
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_d1": {
+    "id": "vue_remote_bed_d1",
+    "alias": "Bedroom remote 1×2 — Room TV",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 1_double. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "1_double"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "scene.turn_on",
+        "target": {
+          "entity_id": "scene.room_tv"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_d2": {
+    "id": "vue_remote_bed_d2",
+    "alias": "Bedroom remote 2×2 — Romantic",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 2_double. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "2_double"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "scene.turn_on",
+        "target": {
+          "entity_id": "scene.romantic"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_bed_h4": {
+    "id": "vue_remote_bed_h4",
+    "alias": "Bedroom remote 4 hold — whole house off",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0xd878f0fffec1edbb. Action 4_hold. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0xd878f0fffec1edbb",
+        "value_template": "{{ value_json.action }}",
+        "payload": "4_hold"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_off",
+        "target": {
+          "entity_id": "all"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_d1": {
+    "id": "vue_remote_d1",
+    "alias": "Living remote 1×2 — Warm, no floor",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 1_double. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "1_double"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "scene.turn_on",
+        "target": {
+          "entity_id": "scene.warm_living_room_no_floor"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_d2": {
+    "id": "vue_remote_d2",
+    "alias": "Living remote 2×2 — Romantic",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 2_double. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "2_double"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "scene.turn_on",
+        "target": {
+          "entity_id": "scene.romantic"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_d3": {
+    "id": "vue_remote_d3",
+    "alias": "Living remote 3×2 — Bright",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 3_double. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "3_double"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.abajour",
+            "light.floor_lamp",
+            "light.shelf_lamp",
+            "light.tv_lamp",
+            "light.0xb4e8428fd6070000",
+            "light.0xb4e8428ffab10000",
+            "light.0xb4e84290c5df0000",
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        },
+        "data": {
+          "brightness_pct": 60,
+          "color_temp_kelvin": 4000
+        }
+      },
+      {
+        "delay": {
+          "milliseconds": 600
+        }
+      },
+      {
+        "action": "light.turn_on",
+        "target": {
+          "entity_id": [
+            "light.0xa4c138939b2d0b23",
+            "light.0xa4c138f7081797c5",
+            "light.0xa4c1381575d783a5",
+            "light.0xa4c13804ed12c941"
+          ]
+        },
+        "data": {
+          "brightness_pct": 60
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  },
+  "vue_remote_h4": {
+    "id": "vue_remote_h4",
+    "alias": "Living remote 4 hold — whole house off",
+    "description": "Zemismart 4-button remote on zigbee2mqtt/0x6ce4a4fffe99d9c7. Action 4_hold. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+    "triggers": [
+      {
+        "trigger": "mqtt",
+        "topic": "zigbee2mqtt/0x6ce4a4fffe99d9c7",
+        "value_template": "{{ value_json.action }}",
+        "payload": "4_hold"
+      }
+    ],
+    "conditions": [],
+    "actions": [
+      {
+        "action": "light.turn_off",
+        "target": {
+          "entity_id": "all"
+        }
+      }
+    ],
+    "mode": "queued",
+    "max": 10,
+    "initial_state": true
+  }
+}
