@@ -45,6 +45,8 @@ const ASSIGNMENTS: Record<string, RoomId> = {
   "light.0xa4c13898403028f1": "bedroom", // bedroom tv strip — the LED strip
   "light.0xa4c138f7081797c5": "living", // tv console strip — the LED strip
   "light.0xa4c1381575d783a5": "living", // counter strip — the LED strip
+  "light.0xa4c13804ed12c941": "living", // TV LED (was a DB override only)
+  "light.0xb4e84290c5df0000": "living", // kitchen light (was unassigned; now on the living remote)
 };
 
 /** True for a room the app can actually render. Rooms are a closed set. */

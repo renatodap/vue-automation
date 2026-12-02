@@ -40,8 +40,10 @@ HA="${HA_BASE_URL:?Set HA_BASE_URL, e.g. http://100.85.128.101}"
 # them too — the remote and the app's room button do the same thing.
 
 LIVING_TOPIC="zigbee2mqtt/0x6ce4a4fffe99d9c7"
-LIVING_LAMPS='"light.abajour", "light.floor_lamp", "light.shelf_lamp", "light.tv_lamp", "light.0xb4e8428fd6070000", "light.0xb4e8428ffab10000", "light.0xa4c138939b2d0b23", "light.0xa4c138f7081797c5", "light.0xa4c1381575d783a5"'
-LIVING_STRIPS='"light.0xa4c138939b2d0b23", "light.0xa4c138f7081797c5", "light.0xa4c1381575d783a5"'
+# 2026-12-01: + TV LED (0xa4c13804ed12c941) and kitchen light (0xb4e84290c5df0000). Both were in no remote, so
+# "All off" left them on (both were on at 22:13 that night).
+LIVING_LAMPS='"light.abajour", "light.floor_lamp", "light.shelf_lamp", "light.tv_lamp", "light.0xb4e8428fd6070000", "light.0xb4e8428ffab10000", "light.0xb4e84290c5df0000", "light.0xa4c138939b2d0b23", "light.0xa4c138f7081797c5", "light.0xa4c1381575d783a5", "light.0xa4c13804ed12c941"'
+LIVING_STRIPS='"light.0xa4c138939b2d0b23", "light.0xa4c138f7081797c5", "light.0xa4c1381575d783a5", "light.0xa4c13804ed12c941"'
 
 BED_TOPIC="zigbee2mqtt/0xd878f0fffec1edbb"
 BED_LAMPS='"light.0xb4e84290af510000", "light.0xb4e8428f428b0000", "light.0xb4e842918a2f0000", "light.0xa4c13898403028f1"'
@@ -86,7 +88,8 @@ JSON
 # template results into native types, so '1' came back as the integer 1 and
 # `1 == '1'` is false. Exact string matching at the trigger has no such trap.
 
-put() { # id alias topic button actions_json
+put() { # id alias topic button actions_json [press]
+  local press="${6:-single}"
   printf '  %-22s %-28s ' "$1" "$2"
   local code
   code=$(curl -sS -o /tmp/bind-remote.out -w '%{http_code}' \
@@ -97,12 +100,12 @@ put() { # id alias topic button actions_json
 {
   "id": "$1",
   "alias": "$2",
-  "description": "Zemismart 4-button remote on $3. Action $4_single. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
+  "description": "Zemismart 4-button remote on $3. Action $4_${press}. Drives ONE ROOM: the entity ids are this room's, mirroring ASSIGNMENTS in web/src/lib/rooms.ts. The brightness-only follow-up is not redundant — the Tuya strip drops brightness when brightness and colour arrive in one command.",
   "triggers": [
     { "trigger": "mqtt",
       "topic": "$3",
       "value_template": "{{ value_json.action }}",
-      "payload": "$4_single" }
+      "payload": "$4_${press}" }
   ],
   "conditions": [],
   "actions": [
@@ -126,11 +129,40 @@ bind_room() { # id_prefix label topic lamps strips
   put "${1}4" "$2 remote 4 — All off"    "$3" 4 "$(off_actions "$4")"
 }
 
+scene_actions() { # scene entity
+  cat <<JSON
+    { "action": "scene.turn_on", "target": { "entity_id": "$1" } }
+JSON
+}
+
+house_off() {
+  cat <<JSON
+    { "action": "light.turn_off", "target": { "entity_id": "all" } }
+JSON
+}
+
+# Double-press and hold, added 2026-12-01 from usage (Nov 1 – Dec 1). Single presses keep their places
+# (muscle memory): living Off 29 / Orange 70 24 / Warm 20 5 / Bright 2; bedroom Off 17 / Orange 70 12 / Warm 20 5 /
+# Bright 5. The app's most-tapped scenes were on no remote: Purple/orange 32 taps (evenings), Romantic 20,
+# Room TV 15, Warm living room no floor 13. Scenes are whole-house by nature; that is fine for these looks.
+bind_extras() {
+  put "vue_remote_d1"     "Living remote 1×2 — Purple/orange"        "$LIVING_TOPIC" 1 "$(scene_actions scene.purple_orange)" double
+  put "vue_remote_d2"     "Living remote 2×2 — Romantic"             "$LIVING_TOPIC" 2 "$(scene_actions scene.romantic)" double
+  put "vue_remote_d3"     "Living remote 3×2 — Warm, no floor"       "$LIVING_TOPIC" 3 "$(scene_actions scene.warm_living_room_no_floor)" double
+  put "vue_remote_h4"     "Living remote 4 hold — whole house off"   "$LIVING_TOPIC" 4 "$(house_off)" hold
+  put "vue_remote_bed_d1" "Bedroom remote 1×2 — Room TV"             "$BED_TOPIC" 1 "$(scene_actions scene.room_tv)" double
+  put "vue_remote_bed_d2" "Bedroom remote 2×2 — Romantic"            "$BED_TOPIC" 2 "$(scene_actions scene.romantic)" double
+  put "vue_remote_bed_h4" "Bedroom remote 4 hold — whole house off"  "$BED_TOPIC" 4 "$(house_off)" hold
+}
+
 echo "Binding the living-room remote on ${HA}:"
 bind_room "vue_remote_"     "Living" "$LIVING_TOPIC" "$LIVING_LAMPS" "$LIVING_STRIPS"
 
 echo "Binding the bedroom remote:"
 bind_room "vue_remote_bed_" "Bedroom" "$BED_TOPIC"  "$BED_LAMPS"    "$BED_STRIPS"
+
+echo "Double-press and hold:"
+bind_extras
 
 cat <<'NOTE'
 
