@@ -122,13 +122,6 @@ JSON
   fi
 }
 
-bind_room() { # id_prefix label topic lamps strips
-  put "${1}1" "$2 remote 1 — Warm 20%"   "$3" 1 "$(look_actions "$4" "$5" '"color_temp_kelvin": 2000' 20 100)"
-  put "${1}2" "$2 remote 2 — Orange 70%" "$3" 2 "$(look_actions "$4" "$5" '"hs_color": [29, 100]'     70 100)"
-  put "${1}3" "$2 remote 3 — Bright"     "$3" 3 "$(look_actions "$4" "$5" '"color_temp_kelvin": 4000' 60  60)"
-  put "${1}4" "$2 remote 4 — All off"    "$3" 4 "$(off_actions "$4")"
-}
-
 scene_actions() { # scene entity
   cat <<JSON
     { "action": "scene.turn_on", "target": { "entity_id": "$1" } }
@@ -141,14 +134,26 @@ house_off() {
 JSON
 }
 
+bind_room() { # id_prefix label topic lamps strips
+  put "${1}1" "$2 remote 1 — Warm 20%"   "$3" 1 "$(look_actions "$4" "$5" '"color_temp_kelvin": 2000' 20 100)"
+  put "${1}2" "$2 remote 2 — Orange 70%" "$3" 2 "$(look_actions "$4" "$5" '"hs_color": [29, 100]'     70 100)"
+  if [ "$1" = "vue_remote_" ]; then
+    # Living: Bright was the least-pressed button (2× in Nov); Purple/orange is the most-used look (32 app taps).
+    put "${1}3" "$2 remote 3 — Purple/orange" "$3" 3 "$(scene_actions scene.purple_orange)"
+  else
+    put "${1}3" "$2 remote 3 — Bright"     "$3" 3 "$(look_actions "$4" "$5" '"color_temp_kelvin": 4000' 60  60)"
+  fi
+  put "${1}4" "$2 remote 4 — All off"    "$3" 4 "$(off_actions "$4")"
+}
+
 # Double-press and hold, added 2026-12-01 from usage (Nov 1 – Dec 1). Single presses keep their places
 # (muscle memory): living Off 29 / Orange 70 24 / Warm 20 5 / Bright 2; bedroom Off 17 / Orange 70 12 / Warm 20 5 /
 # Bright 5. The app's most-tapped scenes were on no remote: Purple/orange 32 taps (evenings), Romantic 20,
 # Room TV 15, Warm living room no floor 13. Scenes are whole-house by nature; that is fine for these looks.
 bind_extras() {
-  put "vue_remote_d1"     "Living remote 1×2 — Purple/orange"        "$LIVING_TOPIC" 1 "$(scene_actions scene.purple_orange)" double
+  put "vue_remote_d1"     "Living remote 1×2 — Warm, no floor"       "$LIVING_TOPIC" 1 "$(scene_actions scene.warm_living_room_no_floor)" double
   put "vue_remote_d2"     "Living remote 2×2 — Romantic"             "$LIVING_TOPIC" 2 "$(scene_actions scene.romantic)" double
-  put "vue_remote_d3"     "Living remote 3×2 — Warm, no floor"       "$LIVING_TOPIC" 3 "$(scene_actions scene.warm_living_room_no_floor)" double
+  put "vue_remote_d3"     "Living remote 3×2 — Bright"               "$LIVING_TOPIC" 3 "$(look_actions "$LIVING_LAMPS" "$LIVING_STRIPS" '"color_temp_kelvin": 4000' 60 60)" double
   put "vue_remote_h4"     "Living remote 4 hold — whole house off"   "$LIVING_TOPIC" 4 "$(house_off)" hold
   put "vue_remote_bed_d1" "Bedroom remote 1×2 — Room TV"             "$BED_TOPIC" 1 "$(scene_actions scene.room_tv)" double
   put "vue_remote_bed_d2" "Bedroom remote 2×2 — Romantic"            "$BED_TOPIC" 2 "$(scene_actions scene.romantic)" double
