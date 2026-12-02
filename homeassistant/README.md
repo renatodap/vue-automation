@@ -98,3 +98,19 @@ written to be safe to run twice. Apply with:
 /Users/renatodaprado/dev/Persimmon/infra/bin/infra db exec vue-automation -- \
   bash -c 'psql "${DATABASE_URL%%\?*}" -f -' < migrations/<file>.sql
 ```
+
+## HomeKit Bridge (Home app + Siri)
+
+Added 2026-12-01 through the config-flow API (no YAML): config entry `01M8T5HCV86DDXS7TX79GM85A9`,
+"HASS Bridge:21064", bridge mode, domains `light` + `scene` (every lamp, every saved scene). It is
+additive: no scene, schedule or automation was touched. Home Assistant scenes appear in HomeKit as
+switches named by their HA name, so "Hey Siri, turn on Romantic" works once paired; a Home-app scene
+of the same name makes "Hey Siri, Romantic" work too.
+
+- Pair: Home app → + → Add Accessory → scan the QR (HA → Notifications → "HomeKit Pairing", also
+  `/api/homekit/pairingqr?...` from that notification) or type the 8-digit code shown there.
+  HomeKit is local: the iPhone must be on the apartment Wi-Fi, same network as the Pi (mDNS
+  `_hap._tcp` "HASS Bridge 17E9CD", port 21064).
+- New scenes and lamps appear in HomeKit automatically (domain include). New names: rename in HA.
+- Remove: HA → Settings → Devices & services → HomeKit Bridge → delete the entry, then remove the
+  bridge in the Home app.
